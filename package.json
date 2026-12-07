@@ -7,8 +7,17 @@
   "description": "Live ● / ●[N] / ↻ / ✕ session & rate-limit badges on model names inside the OpenCode model picker.",
   "type": "module",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./fallback": "./fallback.ts"
   },
+  "files": [
+    "index.ts",
+    "lib.ts",
+    "autobg.ts",
+    "fallback.ts",
+    "fallback.example.json",
+    "upstream.json"
+  ],
   "keywords": [
     "opencode",
     "opencode-plugin",
@@ -21,6 +30,9 @@
   ],
   "author": "engrtarun",
   "license": "MIT",
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  },
   "homepage": "https://github.com/engrtarun/opencode-model-badges#readme",
   "repository": {
     "type": "git",
