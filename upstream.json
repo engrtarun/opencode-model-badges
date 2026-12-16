@@ -17,14 +17,14 @@
     },
     {
       "repo": "HyeokjaeLee/opencode-auto-fallback",
-      "sha": "ac15a1cd2c",
+      "sha": "0da71dc526",
       "adopted": [
         "immediate vs transient error classification",
         "max-retries before transients fall back",
         "logs via client.app.log"
       ],
-      "lastSeen": "ac15a1cd2c",
-      "lastSeenDate": "2026-10-18T17:01:54Z"
+      "lastSeen": "0da71dc526",
+      "lastSeenDate": "2026-12-15T05:10:38Z"
     },
     {
       "repo": "peva3/opencode-fallback",
