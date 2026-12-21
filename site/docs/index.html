@@ -2105,24 +2105,24 @@ export function healthScore(stat) {
 
         <article class="file-card" id="file-site-logos" data-spy data-now="site/assets/logos/">
           <header class="file-head">
-            <div class="file-meta"><span class="pill kind">Logo assets and README</span><span class="pill role-runtime">Website</span><span class="pill">8 files</span></div>
+            <div class="file-meta"><span class="pill kind">Logo assets and README</span><span class="pill role-runtime">Website</span><span class="pill">13 files</span></div>
             <h3 class="file-title"><span class="dir">site/assets/logos/</span><code>opencode.svg, provider marks, README.md</code><a class="anchor" href="#file-site-logos" aria-label="Copy link to logos folder">#</a></h3>
             <p class="file-summary">The real brand marks shown on the landing page and the OpenCode mark used as favicon on the docs page, plus a README crediting every source and trademark.</p>
           </header>
           <div class="file-body">
             <div class="block">
               <h4 class="block-label">What it does</h4>
-              <p>The folder holds eight tracked files. <code>opencode.svg</code> is the flattened official OpenCode icon from <code>opencode.ai/favicon.svg</code>. <code>deepseek.svg</code>, <code>qwen.svg</code>, <code>kimi.svg</code> and <code>minimax.svg</code> come from Simple Icons, with Kimi recoloured to a light fill so it reads on the dark surface. <code>zai.svg</code> comes from Z.ai's official static logo link. <code>mimo-light.png</code> is the official Xiaomi MiMo wordmark recoloured light with its shape unchanged. <code>README.md</code> explains that each mark identifies its project or provider, remains the property of its owner, implies no affiliation, and lists the source URL, fill changes and the models.dev catalog check for six free model names. The landing page displays these marks in its provider and project sections; docs reuse <code>opencode.svg</code> for favicon, header brand and footer brand.</p>
+              <p>The folder holds thirteen tracked files: twelve provider marks plus a provenance README. <code>opencode.svg</code> is the flattened official OpenCode icon from <code>opencode.ai/favicon.svg</code>. <code>deepseek.svg</code>, <code>qwen.svg</code>, <code>kimi.svg</code> and <code>minimax.svg</code> come from Simple Icons, with Kimi recoloured to a light fill so it reads on the dark surface. <code>zai.svg</code> comes from Z.ai's official static logo link. <code>xiaomi.svg</code>, <code>meta.svg</code>, <code>nvidia.svg</code>, <code>tencent.svg</code> and <code>subq.svg</code> come from models.dev provider SVGs, with fills tuned for the dark page. <code>recursive.svg</code> is the symbol path from Recursive's header wordmark. <code>README.md</code> explains that each mark identifies its project or provider, remains the property of its owner, implies no affiliation, and lists the source URL, fill changes and the models.dev catalog check for all twelve providers. The landing page displays these marks in a scrolling provider strip; docs reuse <code>opencode.svg</code> for favicon, header brand and footer brand.</p>
             </div>
             <div class="block">
               <h4 class="block-label">5W1H</h4>
               <dl class="whis">
                 <div class="whis-item"><dt>Who</dt><dd>Collected and credited by the project maintainer. Displayed to visitors as real provider and project identities.</dd></div>
-                <div class="whis-item"><dt>What</dt><dd>Seven logo files plus one provenance README covering OpenCode, DeepSeek, Z.ai GLM, Qwen, Kimi, Xiaomi MiMo and MiniMax.</dd></div>
-                <div class="whis-item"><dt>When</dt><dd>Loaded when the landing page renders provider and project sections, and when the docs page loads its favicon and header mark.</dd></div>
+                <div class="whis-item"><dt>What</dt><dd>Twelve provider logo SVGs plus one provenance README covering OpenCode, DeepSeek, Z.ai GLM, Qwen, Kimi, Xiaomi MiMo, MiniMax, Meta, NVIDIA, Tencent, Subquadratic and Recursive.</dd></div>
+                <div class="whis-item"><dt>When</dt><dd>Loaded when the landing page renders its provider strip, and when the docs page loads its favicon and header mark.</dd></div>
                 <div class="whis-item"><dt>Where</dt><dd><code>site/assets/logos/</code>, referenced from <code>site/index.html</code> as <code>assets/logos/...</code> and from <code>site/docs/index.html</code> as <code>../assets/logos/opencode.svg</code>.</dd></div>
                 <div class="whis-item"><dt>Why</dt><dd>Real marks make model support and OpenCode integration instantly recognizable. SVG keeps icons sharp and tiny; the README keeps attribution and trademark care explicit.</dd></div>
-                <div class="whis-item"><dt>How</dt><dd>Mostly SVG vector files, with one PNG wordmark. Images use empty <code>alt</code> when decorative next to visible text, and meaningful labels otherwise.</dd></div>
+                <div class="whis-item"><dt>How</dt><dd>All SVG vector files. Images use empty <code>alt</code> when decorative next to visible text, and meaningful labels otherwise.</dd></div>
               </dl>
             </div>
             <div class="block">
@@ -2131,8 +2131,9 @@ export function healthScore(stat) {
                 <li><span class="cm-line">opencode.svg</span><span class="cm-body"><code class="cm-name">OpenCode mark</code><span class="cm-desc">Flattened official favicon SVG. Used in landing, docs favicon, header and footer.</span></span></li>
                 <li><span class="cm-line">deepseek.svg, qwen.svg, kimi.svg, minimax.svg</span><span class="cm-body"><code class="cm-name">Simple Icons provider marks</code><span class="cm-desc">Vector paths with brand fills; Kimi uses a light fill for dark backgrounds.</span></span></li>
                 <li><span class="cm-line">zai.svg</span><span class="cm-body"><code class="cm-name">Z.ai GLM mark</code><span class="cm-desc">Official site icon from Z.ai's CDN.</span></span></li>
-                <li><span class="cm-line">mimo-light.png</span><span class="cm-body"><code class="cm-name">Xiaomi MiMo wordmark</code><span class="cm-desc">Official wordmark recoloured light so it reads on the dark page.</span></span></li>
-                <li><span class="cm-line">README.md</span><span class="cm-body"><code class="cm-name">source and trademark table</code><span class="cm-desc">Lists each file, its origin, fill changes and the models.dev catalog check.</span></span></li>
+                <li><span class="cm-line">xiaomi.svg, meta.svg, nvidia.svg, tencent.svg, subq.svg</span><span class="cm-body"><code class="cm-name">models.dev provider marks</code><span class="cm-desc">Xiaomi MiMo plus Meta, NVIDIA, Tencent and Subquadratic, with fills tuned for the dark page.</span></span></li>
+                <li><span class="cm-line">recursive.svg</span><span class="cm-body"><code class="cm-name">Recursive mark</code><span class="cm-desc">Symbol path from the official header wordmark SVG on recursive.com.</span></span></li>
+                <li><span class="cm-line">README.md</span><span class="cm-body"><code class="cm-name">source and trademark table</code><span class="cm-desc">Lists each file, its origin, fill changes and the twelve-provider models.dev catalog check.</span></span></li>
               </ul>
             </div>
             <div class="connects">
@@ -2517,7 +2518,7 @@ export function healthScore(stat) {
 
         <div class="ref-block" id="reference-tree" data-spy data-now="Repository map">
           <h3>Repository map</h3>
-          <p>Every tracked file in the repository, grouped by folder. Files in <code>site/</code> deploy to GitHub Pages; everything else lives on GitHub for users, contributors and automation. Total is 55 files.</p>
+          <p>Every tracked file in the repository, grouped by folder. Files in <code>site/</code> deploy to GitHub Pages; everything else lives on GitHub for users, contributors and automation. Total is 60 files.</p>
 <pre class="tree">opencode-model-badges/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
@@ -2550,10 +2551,15 @@ export function healthScore(stat) {
 │   │   │   ├── README.md
 │   │   │   ├── deepseek.svg
 │   │   │   ├── kimi.svg
-│   │   │   ├── mimo-light.png
+│   │   │   ├── meta.svg
 │   │   │   ├── minimax.svg
+│   │   │   ├── nvidia.svg
 │   │   │   ├── opencode.svg
 │   │   │   ├── qwen.svg
+│   │   │   ├── recursive.svg
+│   │   │   ├── subq.svg
+│   │   │   ├── tencent.svg
+│   │   │   ├── xiaomi.svg
 │   │   │   └── zai.svg
 │   │   └── tarun-dilwal.jpg
 │   ├── docs/

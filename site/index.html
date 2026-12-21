@@ -507,53 +507,77 @@
       .hero-visual { animation: visual-in .6s var(--ease) .12s both; }
     }
 
-    /* ============ models band ============ */
-    .models-band { border-top: 1px solid var(--line); padding-block: 1.5rem 1.8rem; }
-    .models-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: .35rem 1.5rem;
-      margin-bottom: 1.15rem;
+    /* ============ model provider marquee ============ */
+    .models-band {
+      --pad-x: clamp(1.15rem, 4vw, 2rem);
+      --page-inset: max(var(--pad-x), calc((100% - 1160px) / 2 + var(--pad-x)));
+      --marquee-gap: clamp(2.25rem, 4.2vw, 3.5rem);
+      position: relative;
+      border-top: 1px solid var(--line);
+      padding-block: 1.1rem;
     }
-    .models-head .label { margin: 0; color: var(--soft); }
-    .models-note { margin: 0; max-width: 32rem; font-size: .73rem; line-height: 1.5; color: var(--muted); }
-    .model-row {
+    .models-marquee {
+      overflow: clip;
+      margin-right: calc(var(--page-inset) + 2.125rem + .85rem);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll var(--marquee-duration, 42s) linear infinite;
+    }
+    @keyframes marquee-scroll {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-25%, 0, 0); }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .models-band:hover .marquee-track { animation-play-state: paused; }
+    }
+    .models-band[data-paused="true"] .marquee-track,
+    .models-band.is-idle .marquee-track { animation-play-state: paused; }
+    .marquee-set {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 0;
       list-style: none;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 1rem .9rem;
       margin: 0;
       padding: 0;
     }
-    .model-row li { display: flex; flex-direction: column; gap: .22rem; min-width: 0; }
-    .m-logo { height: 26px; display: flex; align-items: center; }
-    .m-logo img {
-      display: block;
-      height: 22px;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-      object-position: left center;
-    }
-    .m-logo img.mimo-wordmark { height: 16px; }
-    .m-name { color: var(--text); font-size: .86rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
-    .m-id {
-      font-family: var(--mono);
-      font-size: .65rem;
-      color: var(--muted);
+    .m-item {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      padding-right: var(--marquee-gap);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.4;
     }
-    @media (max-width: 900px) {
-      .model-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem 1rem; }
+    .m-logo { flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+    .m-logo img { display: block; height: 24px; width: auto; max-width: 24px; object-fit: contain; }
+    .m-name { color: var(--soft); font-size: .88rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+    .marquee-toggle {
+      position: absolute;
+      top: 50%;
+      right: var(--page-inset);
+      translate: 0 -50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .15s, border-color .15s, background-color .15s;
     }
-    @media (max-width: 520px) {
-      .model-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .8rem; }
-    }
+    .marquee-toggle[hidden] { display: none; }
+    .marquee-toggle:hover { color: var(--text); border-color: var(--muted); background: var(--surface); }
+    .marquee-toggle svg { display: block; width: 12px; height: 12px; fill: currentColor; }
+    .marquee-toggle .mc-play { display: none; }
+    .models-band[data-paused="true"] .marquee-toggle .mc-pause { display: none; }
+    .models-band[data-paused="true"] .marquee-toggle .mc-play { display: block; }
 
     /* ============ sections ============ */
     .sect { padding-block: clamp(3.4rem, 7vw, 5.8rem); border-top: 1px solid var(--line); }
@@ -1140,11 +1164,17 @@
       .picker, .btn, .text-link, .rel-row, .rel-arrow, .contrib-list a, .cl-arrow,
       .copy-btn, .faq-icon { transition-duration: .01ms !important; }
       .rel-row:hover .rel-arrow, .contrib-list a:hover .cl-arrow { translate: none; }
+      .models-band { padding-block: 1.35rem; }
+      .models-marquee { margin-right: 0; }
+      .marquee-track { animation: none !important; display: block; width: auto; }
+      .marquee-set[aria-hidden="true"], .marquee-toggle { display: none !important; }
+      .marquee-set { flex-wrap: wrap; justify-content: center; gap: .7rem clamp(1.4rem, 3.5vw, 2.6rem); padding-inline: var(--pad-x); max-width: 60rem; margin-inline: auto; }
+      .m-item { padding-right: 0; }
     }
 
     /* ============ print ============ */
     @media print {
-      header.bar, .mobile-nav, .toast, .menu-btn, .copy-btn, .skip, .hero-cta, .picker-legend { display: none !important; }
+      header.bar, .mobile-nav, .toast, .menu-btn, .copy-btn, .skip, .hero-cta, .picker-legend, .models-band { display: none !important; }
       html, body { background: #fff !important; color: #111 !important; }
       .btn-solid { background: #eee !important; color: #111 !important; }
       .sect, .quote-sect, .site-foot, .models-band { border-color: #ccc !important; background: #fff !important; }
@@ -1279,46 +1309,71 @@
       </div>
 
       <div class="models-band">
-        <div class="wrap">
-          <div class="models-head">
-            <p class="label">Models in the OpenCode catalog</p>
-            <p class="models-note">Logos identify their owners and are shown for reference only. No affiliation or endorsement is implied.</p>
+        <div class="models-marquee">
+          <div class="marquee-track">
+            <ul class="marquee-set" aria-label="Model providers">
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/deepseek.svg" alt="" width="24" height="24" /></span><span class="m-name">DeepSeek</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/zai.svg" alt="" width="24" height="24" /></span><span class="m-name">Z.ai GLM</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/qwen.svg" alt="" width="24" height="24" /></span><span class="m-name">Qwen</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/kimi.svg" alt="" width="24" height="24" /></span><span class="m-name">Kimi</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/xiaomi.svg" alt="" width="24" height="24" /></span><span class="m-name">Xiaomi MiMo</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/minimax.svg" alt="" width="24" height="24" /></span><span class="m-name">MiniMax</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/meta.svg" alt="" width="24" height="24" /></span><span class="m-name">Meta</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/nvidia.svg" alt="" width="24" height="24" /></span><span class="m-name">NVIDIA</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/tencent.svg" alt="" width="24" height="24" /></span><span class="m-name">Tencent</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/subq.svg" alt="" width="24" height="24" /></span><span class="m-name">Subquadratic</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/recursive.svg" alt="" width="21" height="24" /></span><span class="m-name">Recursive</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/opencode.svg" alt="" width="24" height="24" /></span><span class="m-name">OpenCode</span></li>
+            </ul>
+            <ul class="marquee-set" aria-hidden="true">
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/deepseek.svg" alt="" width="24" height="24" /></span><span class="m-name">DeepSeek</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/zai.svg" alt="" width="24" height="24" /></span><span class="m-name">Z.ai GLM</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/qwen.svg" alt="" width="24" height="24" /></span><span class="m-name">Qwen</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/kimi.svg" alt="" width="24" height="24" /></span><span class="m-name">Kimi</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/xiaomi.svg" alt="" width="24" height="24" /></span><span class="m-name">Xiaomi MiMo</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/minimax.svg" alt="" width="24" height="24" /></span><span class="m-name">MiniMax</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/meta.svg" alt="" width="24" height="24" /></span><span class="m-name">Meta</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/nvidia.svg" alt="" width="24" height="24" /></span><span class="m-name">NVIDIA</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/tencent.svg" alt="" width="24" height="24" /></span><span class="m-name">Tencent</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/subq.svg" alt="" width="24" height="24" /></span><span class="m-name">Subquadratic</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/recursive.svg" alt="" width="21" height="24" /></span><span class="m-name">Recursive</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/opencode.svg" alt="" width="24" height="24" /></span><span class="m-name">OpenCode</span></li>
+            </ul>
+            <ul class="marquee-set" aria-hidden="true">
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/deepseek.svg" alt="" width="24" height="24" /></span><span class="m-name">DeepSeek</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/zai.svg" alt="" width="24" height="24" /></span><span class="m-name">Z.ai GLM</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/qwen.svg" alt="" width="24" height="24" /></span><span class="m-name">Qwen</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/kimi.svg" alt="" width="24" height="24" /></span><span class="m-name">Kimi</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/xiaomi.svg" alt="" width="24" height="24" /></span><span class="m-name">Xiaomi MiMo</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/minimax.svg" alt="" width="24" height="24" /></span><span class="m-name">MiniMax</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/meta.svg" alt="" width="24" height="24" /></span><span class="m-name">Meta</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/nvidia.svg" alt="" width="24" height="24" /></span><span class="m-name">NVIDIA</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/tencent.svg" alt="" width="24" height="24" /></span><span class="m-name">Tencent</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/subq.svg" alt="" width="24" height="24" /></span><span class="m-name">Subquadratic</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/recursive.svg" alt="" width="21" height="24" /></span><span class="m-name">Recursive</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/opencode.svg" alt="" width="24" height="24" /></span><span class="m-name">OpenCode</span></li>
+            </ul>
+            <ul class="marquee-set" aria-hidden="true">
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/deepseek.svg" alt="" width="24" height="24" /></span><span class="m-name">DeepSeek</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/zai.svg" alt="" width="24" height="24" /></span><span class="m-name">Z.ai GLM</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/qwen.svg" alt="" width="24" height="24" /></span><span class="m-name">Qwen</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/kimi.svg" alt="" width="24" height="24" /></span><span class="m-name">Kimi</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/xiaomi.svg" alt="" width="24" height="24" /></span><span class="m-name">Xiaomi MiMo</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/minimax.svg" alt="" width="24" height="24" /></span><span class="m-name">MiniMax</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/meta.svg" alt="" width="24" height="24" /></span><span class="m-name">Meta</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/nvidia.svg" alt="" width="24" height="24" /></span><span class="m-name">NVIDIA</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/tencent.svg" alt="" width="24" height="24" /></span><span class="m-name">Tencent</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/subq.svg" alt="" width="24" height="24" /></span><span class="m-name">Subquadratic</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/recursive.svg" alt="" width="21" height="24" /></span><span class="m-name">Recursive</span></li>
+              <li class="m-item"><span class="m-logo"><img src="assets/logos/opencode.svg" alt="" width="24" height="24" /></span><span class="m-name">OpenCode</span></li>
+            </ul>
           </div>
-          <ul class="model-row">
-            <li>
-              <span class="m-logo"><img src="assets/logos/deepseek.svg" alt="" width="24" height="24" /></span>
-              <span class="m-name">DeepSeek</span>
-              <span class="m-id">deepseek-v4-flash-free</span>
-            </li>
-            <li>
-              <span class="m-logo"><img src="assets/logos/zai.svg" alt="" width="24" height="24" /></span>
-              <span class="m-name">Z.ai GLM</span>
-              <span class="m-id">glm-5-free</span>
-            </li>
-            <li>
-              <span class="m-logo"><img src="assets/logos/qwen.svg" alt="" width="24" height="24" /></span>
-              <span class="m-name">Qwen</span>
-              <span class="m-id">qwen3.6-plus-free</span>
-            </li>
-            <li>
-              <span class="m-logo"><img src="assets/logos/kimi.svg" alt="" width="24" height="24" /></span>
-              <span class="m-name">Kimi</span>
-              <span class="m-id">kimi-k2.5-free</span>
-            </li>
-            <li>
-              <span class="m-logo"><img src="assets/logos/mimo-light.png" class="mimo-wordmark" alt="" width="125" height="16" /></span>
-              <span class="m-name">Xiaomi MiMo</span>
-              <span class="m-id">mimo-v2.5-free</span>
-            </li>
-            <li>
-              <span class="m-logo"><img src="assets/logos/minimax.svg" alt="" width="24" height="24" /></span>
-              <span class="m-name">MiniMax</span>
-              <span class="m-id">minimax-m3-free</span>
-            </li>
-          </ul>
         </div>
-      </div>
-    </div>
+        <button class="marquee-toggle" type="button" aria-label="Pause provider logo scroll" hidden>
+          <svg class="mc-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2" y="1.5" width="2.6" height="9" rx=".7"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".7"/></svg>
+          <svg class="mc-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 1.8v8.4a.6.6 0 0 0 .92.5l6.3-4.2a.6.6 0 0 0 0-1L3.92 1.3A.6.6 0 0 0 3 1.8Z"/></svg>
+        </button>
+      </div>    </div>
 
     <!-- WHAT'S NEW -->
     <section class="sect" id="whats-new" aria-labelledby="whats-new-title">
@@ -2372,6 +2427,72 @@
         });
       })();
 
+    })();
+  </script>
+  <script>
+    /* ---------- model provider marquee: constant speed, pause control, offscreen pause ---------- */
+    (function () {
+      var band = document.querySelector('.models-band');
+      if (!band) return;
+      var track = band.querySelector('.marquee-track');
+      var toggle = band.querySelector('.marquee-toggle');
+      var reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var PX_PER_SECOND = 36;
+      var lastDuration = '';
+
+      function setDuration() {
+        if (!track || reduceQuery.matches) return;
+        var setWidth = track.scrollWidth / 4;
+        if (!setWidth) return;
+        var duration = (setWidth / PX_PER_SECOND).toFixed(2) + 's';
+        if (duration === lastDuration) return;
+        lastDuration = duration;
+        band.style.setProperty('--marquee-duration', duration);
+      }
+
+      function syncMotionPreference() {
+        var reduced = reduceQuery.matches;
+        if (toggle) {
+          toggle.hidden = reduced;
+          if (reduced) toggle.setAttribute('aria-label', 'Pause provider logo scroll');
+        }
+        if (reduced) {
+          band.removeAttribute('data-paused');
+        } else {
+          window.requestAnimationFrame(setDuration);
+        }
+      }
+
+      setDuration();
+      syncMotionPreference();
+      window.addEventListener('load', setDuration);
+      window.addEventListener('resize', setDuration);
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(setDuration, function () {});
+      }
+      if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', syncMotionPreference);
+      else if (reduceQuery.addListener) reduceQuery.addListener(syncMotionPreference);
+
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          var paused = band.getAttribute('data-paused') === 'true';
+          if (paused) {
+            band.removeAttribute('data-paused');
+            toggle.setAttribute('aria-label', 'Pause provider logo scroll');
+          } else {
+            band.setAttribute('data-paused', 'true');
+            toggle.setAttribute('aria-label', 'Resume provider logo scroll');
+          }
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            band.classList.toggle('is-idle', !entry.isIntersecting);
+          });
+        }, { rootMargin: '120px 0px' }).observe(band);
+      }
     })();
   </script>
 </body>
