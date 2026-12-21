@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>opencode-model-badges — see which model is free, lose nothing to the foreground</title>
-  <meta name="description" content="A tiny zero-dependency OpenCode plugin: live running/retrying/exhausted badges right inside your model picker, plus AutoBG — sessions whose tools run over a minute move themselves to background." />
+  <meta name="description" content="A tiny zero-dependency OpenCode plugin: live running/retrying/countdown/exhausted badges (multi-server, provider-wide limits) right inside your model picker, plus AutoBG — sessions whose tools run over a minute move themselves to background." />
   <meta property="og:title" content="opencode-model-badges" />
-  <meta property="og:description" content="Live badges on every model name + AutoBG: long sessions move themselves to background. Zero dependencies, nothing to configure." />
+  <meta property="og:description" content="Live badges on every model name + AutoBG: long sessions move themselves to background. Multi-server, provider-wide limits, config hot reload, TUI toasts." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://engrtarun.github.io/opencode-model-badges/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%234ade80'/%3E%3C/svg%3E" />
@@ -200,18 +200,22 @@
             live badges right inside your model picker — who is running, who is
             retrying, whose quota is finished. And with <strong>AutoBG</strong>, a session
             whose tool runs too long moves itself to background, so your screen stays yours.
+            <strong>v0.6.0</strong> adds live <code class="inline">↻ 4m</code> countdowns,
+            provider-wide limit marks, multi-server aggregation, hot-reloaded config,
+            health-ranked fallback, and a TUI companion for real toasts + a footer HUD.
           </p>
-          <p class="hiline">Hindi: OpenCode ke andar model picker me har naam ke aage live status dikhta hai — aur 1 minute se lambi cheez khud background me chali jaati hai.</p>
+          <p class="hiline">Hindi: OpenCode ke andar model picker me har naam ke aage live status dikhta hai — countdown ke saath — aur 1 minute se lambi cheez khud background me chali jaati hai.</p>
           <div class="hero-cta">
             <a class="btn btn-solid" href="#install">Get it in 60 seconds</a>
             <a class="btn btn-ghost" href="https://github.com/engrtarun/opencode-model-badges">View source on GitHub</a>
           </div>
           <div class="badge-row">
-            <span class="chip">✓ 51 tests · node 22 &amp; 24</span>
+            <span class="chip">✓ 74 tests · node 22 &amp; 24</span>
             <span class="chip">0 dependencies</span>
             <span class="chip">0 child processes</span>
+            <span class="chip">multi-server</span>
             <span class="chip">MIT license</span>
-            <span class="chip">v0.5.0</span>
+            <span class="chip">v0.6.0</span>
           </div>
         </div>
 
@@ -220,8 +224,8 @@
           <div class="picker-head">Switch model</div>
           <div class="picker-row"><span class="g g-ok pulse">●</span> deepseek-v4.1 <span class="count">2 running</span></div>
           <div class="picker-row"><span class="g g-ok pulse">●</span> glm-5.3-flash <span class="count">1 running</span></div>
-          <div class="picker-row"><span class="g g-warn">↻</span> qwen3-27b <span class="count">retrying…</span></div>
-          <div class="picker-row"><span class="g g-dead">✕</span> gpt-5.5 <span class="count">limit over</span></div>
+          <div class="picker-row"><span class="g g-warn">↻ 4m</span> qwen3-27b <span class="count">retrying…</span></div>
+          <div class="picker-row"><span class="g g-dead">✕</span> gpt-5.5 <span class="count">provider limit</span></div>
           <div class="picker-row"><span class="g g-idle">○</span> minimax-m3 <span class="count">idle · free</span></div>
           <div class="picker-kbd">↑↓ select · enter confirm · this badge text is the plugin</div>
         </div>
@@ -244,13 +248,13 @@
               <td>Heavy work going on — open a new one elsewhere if you like</td>
             </tr>
             <tr>
-              <td class="gcell g-warn">↻</td>
-              <td>OpenCode is retrying this model (rate limit / back-off)</td>
-              <td>Gives moments later; switch for now if in a hurry</td>
+              <td class="gcell g-warn">↻ 4m</td>
+              <td>OpenCode is retrying this model (rate limit / back-off); the countdown is the provider's retry/reset epoch</td>
+              <td>Gives moments later; switch for now if in a hurry. Scoped provider limits mark every model of that provider</td>
             </tr>
             <tr>
               <td class="gcell g-dead">✕</td>
-              <td>Rate/usage limit used up — the session was marked exhausted</td>
+              <td>Rate/usage limit used up — the session was marked exhausted (or the whole provider/tier hit a scoped limit)</td>
               <td>Pick another model for the next task. Plain network failures (502 storms) never show this</td>
             </tr>
             <tr>
@@ -260,6 +264,7 @@
             </tr>
           </tbody>
         </table>
+        <p class="fineprint" style="margin-top:1rem">v0.6.0 highlights: <strong>↻ 4m</strong> live countdowns (#9) · <strong>provider-wide limit marks</strong> (#6) · <strong>multi-server aggregation</strong> (#8) · <strong>config hot reload</strong> · <strong>health-aware fallback</strong> · <strong>TUI toasts + footer HUD</strong>.</p>
       </div>
     </section>
 
@@ -288,6 +293,47 @@
       </div>
     </section>
 
+    <!-- WHAT'S NEW -->
+    <section id="v060">
+      <div class="wrap">
+        <h2>New in v0.6.0</h2>
+        <p class="hiline">Hindi: 7 badi cheezein — countdown, provider-wide marks, multi-server, config hot reload, health fallback, TUI toasts/HUD, aur real-HTTP protocol tests.</p>
+        <div class="cards tri">
+          <div class="card">
+            <span class="glyph g-warn">↻ 4m</span>
+            <h3>Live reset countdown (#9)</h3>
+            <p class="muted">When the server reports a retry/reset epoch, the retry badge shows the remaining time — <code class="inline">↻ 4m</code>, <code class="inline">↻ 5h 20m</code>. A single 30s ticker exists only while a mark is live and clears it just past expiry.</p>
+          </div>
+          <div class="card">
+            <span class="glyph g-dead">✕</span>
+            <h3>Provider/tier-wide limits (#6)</h3>
+            <p class="muted">A scoped free-tier or account rate limit marks every model of that provider — running sessions still win priority — and clears as soon as any session on the provider streams again.</p>
+          </div>
+          <div class="card">
+            <span class="glyph">⇄</span>
+            <h3>Multi-server aggregation (#8)</h3>
+            <p class="muted">List extra <code class="inline">service.json</code> paths in <code class="inline">extraServiceJson</code>; each server gets its own SSE stream + paginated session listing, and counts/marks are summed in the shared picker.</p>
+          </div>
+          <div class="card">
+            <span class="glyph">⚙</span>
+            <h3>Config file + hot reload</h3>
+            <p class="muted"><code class="inline">~/.config/opencode/model-badges.json</code> tunes thresholds, countdown, provider marks, TUI bridge and AutoBG — applied on save via mtime watch, no restart.</p>
+          </div>
+          <div class="card">
+            <span class="glyph">♥</span>
+            <h3>Health-aware fallback</h3>
+            <p class="muted"><code class="inline">fallback.ts</code> scores each model's success rate + latency and ranks healthy chain candidates dynamically. Set <code class="inline">healthOrdering: false</code> for legacy ring order.</p>
+          </div>
+          <div class="card">
+            <span class="glyph">▤</span>
+            <h3>TUI toasts + HUD (#1)</h3>
+            <p class="muted">The new <code class="inline">./tui</code> part tails bridge files in the OS temp dir and shows real <code class="inline">ui.toast.show</code> toasts plus a <code class="inline">home.footer.status</code> HUD line — <code class="inline">● 2 · ↻ 1 (4m) · ✕ 1</code>.</p>
+          </div>
+        </div>
+        <p class="fineprint" style="margin-top:1rem">Config example: <code class="inline">{ "showCountdown": true, "providerWideLimits": true, "tuiBridge": true, "autobg": { "thresholdMs": 60000 }, "extraServiceJson": [] }</code>. The whole suite — 74 tests including real loopback HTTP/SSE protocol contracts — runs on Node 22 &amp; 24 with zero runtime dependencies.</p>
+      </div>
+    </section>
+
     <!-- AUTOBG -->
     <section id="autobg">
       <div class="wrap">
@@ -306,7 +352,7 @@
               <li><strong>Multi-agent safe:</strong> several OpenCode windows at once? an NTFS-atomic lock means exactly one move fires</li>
               <li><strong>Subagent-safe:</strong> child sessions are never detached from their parent</li>
             </ul>
-            <p class="fineprint">Thresholds are two constants at the top of <code class="inline">autobg.ts</code> (<code class="inline">THRESHOLD_MS = 60_000</code>, <code class="inline">WARN_BEFORE_MS = 15_000</code>). OpenCode v2.6.6 server plugins expose no toast API, so on that build AutoBG moves silently and the toast text goes to the opt-in debug log (<code class="inline">MODEL_BADGES_DEBUG=1</code>). Abandoned lock files older than 60s are swept at setup and every 10 minutes.</p>
+            <p class="fineprint">Thresholds default to <code class="inline">THRESHOLD_MS = 60_000</code> / <code class="inline">WARN_BEFORE_MS = 15_000</code> in <code class="inline">autobg.ts</code> and are hot-reloadable from <code class="inline">model-badges.json</code> (<code class="inline">autobg.thresholdMs</code>, <code class="inline">autobg.warnBeforeMs</code>, <code class="inline">autobg.capMs</code>). OpenCode v2.6.6 server plugins expose no toast API — the package's <code class="inline">./tui</code> part turns the bridge records into real toasts + a footer HUD; without it AutoBG still moves silently and logs to <code class="inline">MODEL_BADGES_DEBUG=1</code>. Abandoned lock files older than 60s are swept at setup and every 10 minutes.</p>
           </div>
           <div>
             <ol class="timeline">
@@ -348,7 +394,7 @@
               <pre>irm https://raw.githubusercontent.com/engrtarun/opencode-model-badges/main/install.ps1 | iex</pre>
               <span class="langlabel">macOS / Linux (bash)</span>
               <pre>curl -fsSL https://raw.githubusercontent.com/engrtarun/opencode-model-badges/main/install.sh | sh</pre>
-              <p class="fineprint" style="margin-top:.5rem">The installer creates <code class="inline">~/.config/opencode/plugins/model-badges/</code> and downloads the 4 runtime files (<code class="inline">index.ts, lib.ts, autobg.ts, package.json</code>). Prefer manual? Copy those same 4 files from the repository into that folder yourself.</p>
+              <p class="fineprint" style="margin-top:.5rem">The installer creates <code class="inline">~/.config/opencode/plugins/model-badges/</code> and downloads the 7 runtime files (<code class="inline">index.ts, lib.ts, autobg.ts, config.ts, tui.tsx, tui-runtime.ts, package.json</code>). Prefer manual? Copy those same 7 files from the repository into that folder yourself.</p>
             </div>
           </div>
           <div class="step">
@@ -381,15 +427,19 @@
         </details>
         <details>
           <summary>I restarted but I don't see any badges / toasts</summary>
-          <div>Check the plugin folder has all 4 files (<code class="inline">index.ts, lib.ts, autobg.ts, package.json</code>) and that OpenCode was fully closed and reopened. OpenCode v2.6.6 server plugins have no toast API — toasts show only where a client toast API exists; AutoBG still performs the background move silently. Debug logging is opt-in: start OpenCode with <code class="inline">MODEL_BADGES_DEBUG=1</code> and read <code class="inline">~/.config/opencode/plugins/model-badges/debug.log</code>.</div>
+          <div>Check the plugin folder has all 7 files (<code class="inline">index.ts, lib.ts, autobg.ts, config.ts, tui.tsx, tui-runtime.ts, package.json</code>) and that OpenCode was fully closed and reopened. AutoBG still moves sessions even if the toast surface is absent; the <code class="inline">./tui</code> part supplies real toasts + footer HUD. Debug logging is opt-in: start OpenCode with <code class="inline">MODEL_BADGES_DEBUG=1</code> (or <code class="inline">"debug": true</code>) and read <code class="inline">~/.config/opencode/plugins/model-badges/debug.log</code>.</div>
         </details>
         <details>
           <summary>Does AutoBG ever kill my running tool?</summary>
           <div>No. Moving a session to background keeps the tool running — that is OpenCode's own behavior when you press Ctrl+B too. The plugin only presses that same operation for you.</div>
         </details>
         <details>
-          <summary>Can I change the 1-minute threshold?</summary>
-          <div>Yes — two constants at the top of <code>autobg.ts</code>: <code>THRESHOLD_MS</code> and <code>WARN_BEFORE_MS</code>. Edit, restart, done.</div>
+          <summary>Can I change the 1-minute threshold or other settings?</summary>
+          <div>Yes — copy <code>model-badges.example.json</code> to <code>~/.config/opencode/model-badges.json</code> (or set <code>MODEL_BADGES_CONFIG</code>). It hot-reloads on save: <code>autobg.thresholdMs</code>, <code>warnBeforeMs</code>, <code>capMs</code>, <code>activityTtlMs</code>, <code>showCountdown</code>, <code>providerWideLimits</code>, <code>tuiBridge</code>, <code>debug</code> and <code>extraServiceJson</code>. The constants at the top of <code>autobg.ts</code> still work as defaults.</div>
+        </details>
+        <details>
+          <summary>I run several OpenCode windows — do badges add up?</summary>
+          <div>Yes (v0.6.0, #8). Add each server's <code>service.json</code> path to <code>extraServiceJson</code> in <code>model-badges.json</code> (or pass a path-delimiter-separated list in <code>OPENCODE_SERVICE_JSON</code>). The primary server uses OpenCode's own session list; every extra server gets its own SSE stream + paginated <code>/api/session</code> fetch, and counts/marks are summed in the shared picker. An unreachable server never blocks the healthy ones.</div>
         </details>
         <details>
           <summary>How do I remove it?</summary>
@@ -413,7 +463,7 @@
   <footer>
     <div class="wrap frow">
       <div>MIT License · zero dependencies · no telemetry · made for the OpenCode community</div>
-      <div><span class="chip">v0.5.0</span> <a href="https://github.com/engrtarun/opencode-model-badges">GitHub repo</a> · <a href="https://github.com/engrtarun/opencode-model-badges/discussions/14">Discussions</a></div>
+      <div><span class="chip">v0.6.0</span> <a href="https://github.com/engrtarun/opencode-model-badges">GitHub repo</a> · <a href="https://github.com/engrtarun/opencode-model-badges/discussions">Discussions</a></div>
     </div>
   </footer>
 </body>

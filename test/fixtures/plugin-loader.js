@@ -7,11 +7,27 @@ export async function resolve(specifier, context, nextResolve) {
   if (specifier === "@opencode/plugin") {
     return stub("export const Plugin = { define: plugin => plugin }")
   }
+  if (specifier === "@opencode/plugin/tui") {
+    return stub("export const Plugin = { define: plugin => plugin }")
+  }
   if (specifier === "node:fs" && context.parentURL?.endsWith("/index.ts")) {
     // The plugin must never read service credentials or write the user's debug log in tests.
+    // __abgFiles lets a test provide virtual files (config.json, service.json)
+    // by exact path; __abgMtimes steers their mtimeMs for hot-reload checks.
     const lockScript = `
-      export const readFileSync = () => JSON.stringify({url: "http://opencode.test", password: "fixture-only"});
-      export const writeFileSync = () => {};
+      export const readFileSync = (file) => {
+        const files = globalThis.__abgFiles
+        if (files && Object.prototype.hasOwnProperty.call(files, file)) return files[file]
+        if (globalThis.__abgStrictFiles) {
+          const e = new Error("ENOENT: no such file: " + file)
+          e.code = "ENOENT"
+          throw e
+        }
+        return JSON.stringify({url: "http://opencode.test", password: "fixture-only"});
+      };
+      export const writeFileSync = (file, data) => {
+        (globalThis.__abgWrites ||= []).push({ file, data });
+      };
       export const appendFileSync = (file, line) => { (globalThis.__abgLog ||= []).push({ file, line }); };
       export const mkdirSync = (dir) => { (globalThis.__abgMkdirs ||= []).push(dir); };
       // fire-lock stubs — globalThis.__abgLock steers the two behaviours:
@@ -34,6 +50,11 @@ export async function resolve(specifier, context, nextResolve) {
         const overrides = globalThis.__abgStat
         if (overrides && Object.prototype.hasOwnProperty.call(overrides, file)) {
           return { mtimeMs: overrides[file] }
+        }
+        const files = globalThis.__abgFiles
+        if (files && Object.prototype.hasOwnProperty.call(files, file)) {
+          const mtimes = globalThis.__abgMtimes
+          return { mtimeMs: mtimes && typeof mtimes[file] === "number" ? mtimes[file] : 1 }
         }
         return {
           mtimeMs: Date.now() - ((globalThis.__abgLock && globalThis.__abgLock.existingAgeMs) || 0),

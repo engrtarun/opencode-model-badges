@@ -45,9 +45,12 @@ const CAP_MS = 10 * 60_000
 
 export interface AutoBgDeps {
   now?: () => number
-  toast?: (message: string, variant: "info" | "success" | "warning" | "error", title?: string) => unknown
+  toast?: (message: string, variant: "info" | "success" | "warning" | "error", title?: string, sessionID?: string) => unknown
   background?: (sessionID: string) => Promise<unknown>
   dbg?: (msg: string) => void
+  thresholdMs?: number
+  warnBeforeMs?: number
+  capMs?: number
 }
 
 type OpenCall = { name: string; startedAt: number }
@@ -62,6 +65,19 @@ export function createAutoBg(deps: AutoBgDeps = {}) {
   const background = deps.background ?? (async () => {})
   const dbg = deps.dbg ?? (() => {})
   const toast = deps.toast ?? (async () => {})
+  // Configurable at runtime (model-badges.json hot reload). Defaults preserve
+  // the original 60s threshold / 15s warning / 10-minute zombie cap.
+  let thresholdMs = deps.thresholdMs ?? THRESHOLD_MS
+  let warnBeforeMs = deps.warnBeforeMs ?? WARN_BEFORE_MS
+  let capMs = deps.capMs ?? CAP_MS
+  const configure = (next: { thresholdMs?: number; warnBeforeMs?: number; capMs?: number }) => {
+    const pick = (v: number | undefined, fallback: number) =>
+      typeof v === "number" && Number.isFinite(v) && v > 0 ? v : fallback
+    thresholdMs = pick(next.thresholdMs, thresholdMs)
+    warnBeforeMs = pick(next.warnBeforeMs, warnBeforeMs)
+    capMs = pick(next.capMs, capMs)
+    if (warnBeforeMs > thresholdMs) warnBeforeMs = thresholdMs
+  }
 
   // sessionID -> ordered callID -> open call (insertion order = v1 "last" fallback)
   const open = new Map<string, Map<string, OpenCall>>()
@@ -120,7 +136,7 @@ export function createAutoBg(deps: AutoBgDeps = {}) {
       if (!oldest) continue
       const age = t - oldest.startedAt
 
-      if (age > CAP_MS) {
+      if (age > capMs) {
         // missed end event: stand down, never background on a zombie clock
         map.clear()
         open.delete(sid)
@@ -128,7 +144,7 @@ export function createAutoBg(deps: AutoBgDeps = {}) {
         dbg(`autobg cap sid=${sid.slice(0, 12)} age=${Math.round(age / 1000)}s`)
         continue
       }
-      if (age >= THRESHOLD_MS) {
+      if (age >= thresholdMs) {
         if (requested.has(sid)) continue
         requested.add(sid)
         fired.push(sid)
@@ -136,16 +152,16 @@ export function createAutoBg(deps: AutoBgDeps = {}) {
         void Promise.resolve()
           .then(() => background(sid))
           .then(
-            () => void toast(`AutoBG: moved to background (ran ${fmt(age)})`, "success"),
+            () => void toast(`AutoBG: moved to background (ran ${fmt(age)})`, "success", undefined, sid),
             (e) => dbg(`autobg background failed: ${e}`),
           )
         continue
       }
-      const left = THRESHOLD_MS - age
-      if (left <= WARN_BEFORE_MS && !warned.has(sid)) {
+      const left = thresholdMs - age
+      if (left <= warnBeforeMs && !warned.has(sid)) {
         warned.add(sid)
         dbg(`autobg warn sid=${sid.slice(0, 12)} left=${Math.round(left / 1000)}s`)
-        void toast(`AutoBG: ${Math.round(left / 1000)}s — "${oldest.name}" moves to background automatically`, "info")
+        void toast(`AutoBG: ${Math.round(left / 1000)}s — "${oldest.name}" moves to background automatically`, "info", undefined, sid)
       }
     }
     return fired
@@ -156,6 +172,8 @@ export function createAutoBg(deps: AutoBgDeps = {}) {
     end,
     clear,
     poll,
+    configure,
+    limits: () => ({ thresholdMs, warnBeforeMs, capMs }),
     stats: () => ({ open: open.size, warned: warned.size, requested: requested.size }),
   }
 }

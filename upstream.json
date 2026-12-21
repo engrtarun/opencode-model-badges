@@ -72,7 +72,7 @@
       "sha": "cdb762620a",
       "adopted": [
         "(deferred) auto-discovery of configured models",
-        "(deferred) health scoring"
+        "health scoring + dynamic fallback ordering (v0.6.0)"
       ],
       "lastSeen": "cdb762620a",
       "lastSeenDate": "2026-06-07T17:33:59Z"

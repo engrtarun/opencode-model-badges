@@ -1,0 +1,17 @@
+{
+  "activityTtlMs": 15000,
+  "toolMaxMs": 600000,
+  "retryMarkDefaultMs": 600000,
+  "retryMarkMaxMs": 86400000,
+  "showCountdown": true,
+  "providerWideLimits": true,
+  "debug": false,
+  "tuiBridge": true,
+  "autobg": {
+    "enabled": true,
+    "thresholdMs": 60000,
+    "warnBeforeMs": 15000,
+    "capMs": 600000
+  },
+  "extraServiceJson": []
+}

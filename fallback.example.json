@@ -8,6 +8,7 @@
   "resetOnPrompt": true,
   "revertOnFallback": true,
   "continueMessage": "Continue from where you left off.",
+  "healthOrdering": true,
   "fallbackModels": [
     "opencode/big-pickle",
     "opencode/glm-5.3-flash-free",

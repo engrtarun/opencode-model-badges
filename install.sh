@@ -7,7 +7,7 @@ set -eu
 REPO="${MODEL_BADGES_REPO:-https://raw.githubusercontent.com/engrtarun/opencode-model-badges/main}"
 REPO="${REPO%/}"
 DIR="${MODEL_BADGES_DIR:-$HOME/.config/opencode/plugins/model-badges}"
-FILES="index.ts lib.ts autobg.ts package.json"
+FILES="index.ts lib.ts autobg.ts config.ts tui.tsx tui-runtime.ts package.json"
 
 mkdir -p "$DIR"
 for f in $FILES; do
@@ -27,3 +27,5 @@ echo "Installed model-badges to $DIR"
 echo "Reload OpenCode: restart it, or touch ~/.config/opencode/opencode.jsonc:"
 echo "  touch ~/.config/opencode/opencode.jsonc"
 echo "Fallback engine (optional): copy fallback.ts to ~/.config/opencode/plugins/ and see README."
+echo "TUI companion is included (tui.tsx + tui-runtime.ts) and loads automatically with the server part."
+echo "Config + hot reload (optional): ~/.config/opencode/model-badges.json (see README)."

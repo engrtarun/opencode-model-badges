@@ -67,6 +67,7 @@ import { Plugin } from "@opencode/plugin"
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { rankFallbacks, type HealthStat } from "./lib.ts"
 
 // ---- tunables ------------------------------------------------------------
 const CONFIG_PATHS = [
@@ -154,6 +155,9 @@ const DEFAULTS = {
   // sent instead of replaying the user message when the failure happened
   // mid-run (the assistant had already produced output)
   continueMessage: "Continue from where you left off.",
+  // dynamic ordering (v0.6.0): rank healthy candidates by persisted health
+  // score (success rate + latency) instead of plain chain order
+  healthOrdering: true,
   // ordered chain, entries "provider/model" or { providerID, modelID }
   fallbackModels: [] as unknown[],
 }
@@ -289,10 +293,14 @@ export default Plugin.define({
       transientFails: number
       activity: boolean
       busy: boolean
+      startedAt: number
     }
     const sessions = new Map<string, Sess>()
     // modelKey -> { until, fails }
     const cooldowns = new Map<string, { until: number; fails: number }>()
+    // modelKey -> rolling health samples (persisted with cooldowns; drives
+    // fallback ordering, v0.6.0)
+    const health = new Map<string, HealthStat>()
     const stats = { fallbacks: 0, switched: 0 }
     const switching = new Set<string>() // per-session mutex
 
@@ -349,6 +357,7 @@ export default Plugin.define({
             STATE_FILE,
             JSON.stringify({
               cooldowns: Object.fromEntries(cooldowns),
+              health: Object.fromEntries(health),
               stats,
               savedAt: new Date().toISOString(),
             }),
@@ -362,10 +371,21 @@ export default Plugin.define({
       if (existsSync(STATE_FILE)) {
         const raw = JSON.parse(readFileSync(STATE_FILE, "utf8")) as {
           cooldowns?: Record<string, { until: number; fails: number }>
+          health?: Record<string, HealthStat>
           stats?: { fallbacks?: number; switched?: number }
         }
         for (const [k, v] of Object.entries(raw.cooldowns ?? {})) {
           if (v && typeof v.until === "number") cooldowns.set(k, { until: v.until, fails: v.fails ?? 0 })
+        }
+        for (const [k, v] of Object.entries(raw.health ?? {})) {
+          if (
+            v &&
+            typeof v.samples === "number" &&
+            typeof v.successes === "number" &&
+            typeof v.totalLatencyMs === "number"
+          ) {
+            health.set(k, { ...v })
+          }
         }
         stats.fallbacks = raw.stats?.fallbacks ?? 0
         stats.switched = raw.stats?.switched ?? 0
@@ -393,17 +413,50 @@ export default Plugin.define({
       if (cooldowns.delete(key)) saveState()
     }
 
+    // Health scoring (deep feature #5): success/failure samples + latency for
+    // chain models. Bayesian smoothing keeps one bad attempt from burying a
+    // model; the signal decays after 200 samples so stale history ages out.
+    const recordHealth = (key: string, ok: boolean, latencyMs = 0) => {
+      const prev = health.get(key) ?? { samples: 0, successes: 0, totalLatencyMs: 0 }
+      const next: HealthStat = {
+        samples: prev.samples + 1,
+        successes: prev.successes + (ok ? 1 : 0),
+        totalLatencyMs: prev.totalLatencyMs + (ok ? Math.max(0, latencyMs) : 0),
+        lastAt: Date.now(),
+      }
+      if (next.samples > 200) {
+        next.samples = Math.round(next.samples / 2)
+        next.successes = Math.min(next.samples, Math.round(next.successes / 2))
+      }
+      health.set(key, next)
+      saveState()
+    }
+    const noteSuccess = (sess: Sess | undefined) => {
+      if (!sess || !sess.activity) return
+      if (sess.inFallback) forgive(sess.current)
+      if (chain.some((m) => modelKey(m) === sess.current)) {
+        recordHealth(sess.current, true, Date.now() - (sess.startedAt || Date.now()))
+      }
+    }
+
     // picks the next healthy entry in the chain relative to `current`
     const pickNext = (current: string) => {
       const now = Date.now()
-      const idx = chain.findIndex((m) => modelKey(m) === current)
-      const order = chain.map((_, i) => (idx + 1 + i) % chain.length)
-      for (const i of order) {
-        const k = modelKey(chain[i])
-        if (k === current) continue
-        if (!cooled(k, now)) return chain[i]
+      const keys = chain.map(modelKey)
+      if (config.healthOrdering === false) {
+        const idx = keys.indexOf(current)
+        const order = keys.map((_, i) => (idx + 1 + i) % keys.length)
+        for (const i of order) {
+          const k = keys[i]
+          if (k === current) continue
+          if (!cooled(k, now)) return chain[i]
+        }
+        return null
       }
-      return null
+      const ranked = rankFallbacks(keys, current, health, (k) => cooled(k, now) > 0)
+      const nextKey = ranked[0]
+      if (!nextKey) return null
+      return chain[keys.indexOf(nextKey)]
     }
 
     const findSessionModel = async (sid: string): Promise<string | null> => {
@@ -533,6 +586,7 @@ export default Plugin.define({
       }
       switching.add(sid)
       lastAttemptAt = now
+      recordHealth(failedKey, false)
       const cancelled = (stage: string) => {
         if (isCurrent(sid, epoch)) return false
         dbg(`fallback cancelled (${stage}) for ${sid}`)
@@ -629,6 +683,7 @@ export default Plugin.define({
           transientFails: 0,
           activity: false,
           busy: false,
+          startedAt: Date.now(),
         }
         sessions.set(sid, sess)
       }
@@ -737,6 +792,7 @@ export default Plugin.define({
                   transientFails: 0,
                   activity: false,
                   busy: true,
+                  startedAt: Date.now(),
                 })
               })()
             }
@@ -755,7 +811,7 @@ export default Plugin.define({
           }
           if (stType === "idle") {
             const sess = sessions.get(sid)
-            if (sess?.inFallback && sess.activity) forgive(sess.current) // it worked
+            noteSuccess(sess)
             sessions.delete(sid)
             return
           }
@@ -789,7 +845,7 @@ export default Plugin.define({
         }
         if (type === "session.execution.succeeded" || type === "session.idle") {
           const sess = sessions.get(sid)
-          if (sess?.inFallback && sess.activity) forgive(sess.current)
+          noteSuccess(sess)
           sessions.delete(sid)
           return
         }
