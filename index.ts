@@ -45,6 +45,11 @@ import { Plugin } from "@opencode/plugin"
 import { classifyRetry, countRunningModels, pickBadge, stripBadge } from "./lib.ts"
 import { createAutoBg } from "./autobg.ts"
 
+// #2: debug logging is opt-in and off by default. Set MODEL_BADGES_DEBUG=1
+// in the environment (or flip DEBUG to true) to write debug.log; lines carry
+// the process id so multi-instance logs can be told apart.
+const DEBUG = false
+
 const MAP_REFRESH_DEBOUNCE_MS = 8_000
 const STATUS_DEBOUNCE_MS = 500
 // Only generation-stream events prove a session is alive RIGHT NOW.
@@ -80,8 +85,9 @@ const RETRY_MARK_DEFAULT_MS = 10 * 60_000
 const RETRY_MARK_MAX_MS = 24 * 60 * 60_000
 const RECONNECT_MS = 3_000
 const MAP_REFRESH_INTERVAL_MS = 10 * 60_000
-
-let debugPath = ""
+const AUTOBG_LOCK_MS = 10_000
+const AUTOBG_LOCK_GC_MS = 60_000
+const AUTOBG_LOCK_SWEEP_MS = 10 * 60_000
 
 export default Plugin.define({
   id: "model-badges",
@@ -95,19 +101,22 @@ export default Plugin.define({
       import("node:os"),
       import("node:path"),
     ])
-    // Optional debug log (disabled silently if the directory can't be written)
-    try {
-      debugPath = path.join(os.homedir(), ".config", "opencode", "plugins", "model-badges", "debug.log")
-    } catch {}
+    const dataDir = path.join(os.homedir(), ".config", "opencode", "plugins", "model-badges")
+    // #2: debug log is disabled by default. Only resolve/prepare the path when
+    // explicitly enabled, and create the directory lazily on the first line.
+    const debugEnabled = DEBUG || process.env.MODEL_BADGES_DEBUG === "1"
+    const debugPath = path.join(dataDir, "debug.log")
+    let debugDirReady = false
     const dbg = (msg: string) => {
-      if (!debugPath) return
+      if (!debugEnabled) return
       try {
-        fs.appendFileSync(debugPath, `${new Date().toISOString()} ${msg}\n`)
+        if (!debugDirReady) {
+          fs.mkdirSync(dataDir, { recursive: true })
+          debugDirReady = true
+        }
+        fs.appendFileSync(debugPath, `${new Date().toISOString()} pid=${process.pid} ${msg}\n`)
       } catch {}
     }
-    try {
-      fs.writeFileSync(debugPath, "=== model-badges setup ===\n")
-    } catch {}
 
     // sessionID -> model key (refreshed by refreshMap)
     const sessionModels = new Map<string, string>()
@@ -259,6 +268,7 @@ export default Plugin.define({
         }
       }
       if (stale) recomputeRunning()
+      sweepStaleFireLocks()
     }, 60_000)
 
     // service.json discovery candidates — computed once with the hoisted
@@ -272,52 +282,34 @@ export default Plugin.define({
     // ---- AutoBG: auto-move sessions whose tool runs cross 1 minute ----
     // Countdown UX is toast checkpoints (engine owns the statusbar hint line,
     // so "AutoBG: Ns left" INSIDE that hint would need an engine PR).
-    //   T-15s: toast once;  T=0: POST /api/session/{id}/background + toast.
-    // Model-chat-only runs never fire (no open tool call => no tracker entry).
-    // One-time shape probe — where does THIS build hide its toast API? The
-    // keys land in debug.log so a future build's route is wired without
-    // re-reading engine sources.
-    const client = (ctx as { client?: Record<string, unknown> }).client
-    if (client && typeof client === "object") {
-      try {
-        dbg(`autobg client keys: ${Object.keys(client).join(",")}`)
-        const tuiShape = client.tui as Record<string, unknown> | undefined
-        if (tuiShape && typeof tuiShape === "object") {
-          dbg(`autobg client.tui keys: ${Object.keys(tuiShape).join(",")}`)
-        }
-      } catch {}
-    }
+    //   T-15s: toast once (when the host exposes one);  T=0: background POST.
+    // OpenCode v2.6.6 server plugins have no toast API (`Context` exposes no
+    // client/TUI); toasts exist only in TUI/GUI plugin parts. So on that build
+    // the move happens silently and the toast text lands in the opt-in debug
+    // log — no fake client probing. An optional legacy/injected client.tui
+    // showToast is still used when present (integration tests inject one).
     const bgToast = async (message: string, variant: "info" | "success" | "warning" | "error" = "info") => {
-      // Duck across builds: SDKs have moved this route around (a live engine
-      // answered POST /tui/toast with 405, /api/tui/toast with 404) — try
-      // every known call-shape; when none exists the background move still
-      // happens and only the visual skips silently.
-      const c = ctx as {
-        client?: {
-          tui?: { showToast?: unknown; toast?: unknown; toastShow?: unknown }
-          toast?: unknown
+      const c = ctx as { client?: { tui?: { showToast?: unknown } } }
+      const fn = c.client?.tui?.showToast
+      if (typeof fn === "function") {
+        try {
+          await (fn as (b: object) => Promise<unknown>)({ body: { message, variant, title: "AutoBG" } })
+          return
+        } catch (e) {
+          dbg(`autobg toast failed (${variant}): ${e}`)
         }
       }
-      const payload = { body: { message, variant, title: "AutoBG" } }
-      for (const fn of [c.client?.tui?.showToast, c.client?.tui?.toast, c.client?.tui?.toastShow, c.client?.toast]) {
-        if (typeof fn === "function") {
-          try {
-            await (fn as (b: object) => Promise<unknown>)(payload)
-            return
-          } catch {}
-        }
-      }
-      dbg(`autobg toast unavailable (${variant}): ${message}`)
+      dbg(`autobg toast unavailable on this build (${variant}): ${message}`)
     }
     // Cross-process fire lock: this machine often runs 6+ OpenCode processes,
     // and every one of them watches the same SSE stream — without a lock each
     // process fires its own POST. An "wx" exclusive create is atomic on NTFS:
     // the first process wins, the rest stand down while the lock is fresh
-    // (<10s, plenty for one fire window). Locks are never hand-cleaned — the
-    // age check ages them out.
-    const AUTOBG_LOCK_MS = 10_000
+    // (<10s, plenty for one fire window). Stale locks are taken over on age
+    // and swept periodically so abandoned `.autobg-fire-*.lock` files cannot
+    // pile up in the plugins folder forever.
     const acquireFireLock = (sid: string): boolean => {
-      const lockFile = path.join(os.homedir(), ".config", "opencode", "plugins", "model-badges", `.autobg-fire-${sid}.lock`)
+      const lockFile = path.join(dataDir, `.autobg-fire-${sid}.lock`)
       try {
         const fd = fs.openSync(lockFile, "wx")
         fs.writeSync(fd, String(Date.now()))
@@ -345,6 +337,30 @@ export default Plugin.define({
         }
       }
     }
+    // Sweep abandoned locks (older than AUTOBG_LOCK_GC_MS): run once at setup
+    // and on the sweeper's 10-minute cadence. Never touches fresh locks.
+    let lastLockSweep = 0
+    const sweepStaleFireLocks = (force = false) => {
+      const now = Date.now()
+      if (!force && now - lastLockSweep < AUTOBG_LOCK_SWEEP_MS) return
+      try {
+        const names = fs.readdirSync(dataDir)
+        lastLockSweep = now
+        let freed = 0
+        for (const name of names) {
+          if (!name.startsWith(".autobg-fire-") || !name.endsWith(".lock")) continue
+          const p = path.join(dataDir, name)
+          try {
+            if (now - fs.statSync(p).mtimeMs > AUTOBG_LOCK_GC_MS) {
+              fs.unlinkSync(p)
+              freed++
+            }
+          } catch {}
+        }
+        if (freed) dbg(`autobg locks swept: ${freed}`)
+      } catch {}
+    }
+    sweepStaleFireLocks(true)
     const postBackground = async (sid: string) => {
       // Lock first: a thrown "held" error keeps the success-toast silent —
       // this process did NOT move the session, another one did.

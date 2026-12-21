@@ -1,6 +1,6 @@
 {
   "name": "opencode-model-badges",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "scripts": {
     "test": "node --experimental-strip-types --test \"test/*.test.js\""
   },
@@ -16,7 +16,9 @@
     "autobg.ts",
     "fallback.ts",
     "fallback.example.json",
-    "upstream.json"
+    "upstream.json",
+    "install.ps1",
+    "install.sh"
   ],
   "keywords": [
     "opencode",

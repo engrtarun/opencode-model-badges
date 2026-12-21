@@ -207,11 +207,11 @@
             <a class="btn btn-ghost" href="https://github.com/engrtarun/opencode-model-badges">View source on GitHub</a>
           </div>
           <div class="badge-row">
-            <span class="chip">✓ 43 tests · node 22 &amp; 24</span>
+            <span class="chip">✓ 51 tests · node 22 &amp; 24</span>
             <span class="chip">0 dependencies</span>
             <span class="chip">0 child processes</span>
             <span class="chip">MIT license</span>
-            <span class="chip">v0.4.4</span>
+            <span class="chip">v0.5.0</span>
           </div>
         </div>
 
@@ -306,7 +306,7 @@
               <li><strong>Multi-agent safe:</strong> several OpenCode windows at once? an NTFS-atomic lock means exactly one move fires</li>
               <li><strong>Subagent-safe:</strong> child sessions are never detached from their parent</li>
             </ul>
-            <p class="fineprint">Thresholds are two constants at the top of <code class="inline">autobg.ts</code> (<code class="inline">THRESHOLD_MS = 60_000</code>, <code class="inline">WARN_BEFORE_MS = 15_000</code>). If your build dropped the toast route, the countdown is still logged to <code class="inline">debug.log</code>.</p>
+            <p class="fineprint">Thresholds are two constants at the top of <code class="inline">autobg.ts</code> (<code class="inline">THRESHOLD_MS = 60_000</code>, <code class="inline">WARN_BEFORE_MS = 15_000</code>). OpenCode v2.6.6 server plugins expose no toast API, so on that build AutoBG moves silently and the toast text goes to the opt-in debug log (<code class="inline">MODEL_BADGES_DEBUG=1</code>). Abandoned lock files older than 60s are swept at setup and every 10 minutes.</p>
           </div>
           <div>
             <ol class="timeline">
@@ -343,19 +343,12 @@
         <div class="steps">
           <div class="step">
             <div>
-              <h3 style="margin-bottom:.5rem">Copy the plugin into OpenCode's plugins folder</h3>
+              <h3 style="margin-bottom:.5rem">Install the plugin (one command)</h3>
               <span class="langlabel">Windows (PowerShell)</span>
-              <pre>git clone https://github.com/engrtarun/opencode-model-badges "$env:USERPROFILE\model-badges"
-cd "$env:USERPROFILE\model-badges"
-$dst = "$env:USERPROFILE\.config\opencode\plugins\model-badges"
-New-Item -ItemType Directory -Force -Path $dst | Out-Null
-Copy-Item index.ts, lib.ts, autobg.ts, package.json $dst</pre>
+              <pre>irm https://raw.githubusercontent.com/engrtarun/opencode-model-badges/main/install.ps1 | iex</pre>
               <span class="langlabel">macOS / Linux (bash)</span>
-              <pre>git clone https://github.com/engrtarun/opencode-model-badges ~/src/model-badges
-cd ~/src/model-badges
-mkdir -p ~/.config/opencode/plugins/model-badges
-cp index.ts lib.ts autobg.ts package.json ~/.config/opencode/plugins/model-badges/</pre>
-              <p class="fineprint" style="margin-top:.5rem">No git? Download the 4 files (<code class="inline">index.ts, lib.ts, autobg.ts, package.json</code>) from the repository and place them in that same folder yourself.</p>
+              <pre>curl -fsSL https://raw.githubusercontent.com/engrtarun/opencode-model-badges/main/install.sh | sh</pre>
+              <p class="fineprint" style="margin-top:.5rem">The installer creates <code class="inline">~/.config/opencode/plugins/model-badges/</code> and downloads the 4 runtime files (<code class="inline">index.ts, lib.ts, autobg.ts, package.json</code>). Prefer manual? Copy those same 4 files from the repository into that folder yourself.</p>
             </div>
           </div>
           <div class="step">
@@ -388,7 +381,7 @@ cp index.ts lib.ts autobg.ts package.json ~/.config/opencode/plugins/model-badge
         </details>
         <details>
           <summary>I restarted but I don't see any badges / toasts</summary>
-          <div>Check the plugin folder has all 4 files and that OpenCode was fully closed and reopened. Some builds dropped the toast route — AutoBG then logs its countdown to <code>~/.config/opencode/plugins/model-badges/debug.log</code> and <em>still</em> performs the background move.</div>
+          <div>Check the plugin folder has all 4 files (<code class="inline">index.ts, lib.ts, autobg.ts, package.json</code>) and that OpenCode was fully closed and reopened. OpenCode v2.6.6 server plugins have no toast API — toasts show only where a client toast API exists; AutoBG still performs the background move silently. Debug logging is opt-in: start OpenCode with <code class="inline">MODEL_BADGES_DEBUG=1</code> and read <code class="inline">~/.config/opencode/plugins/model-badges/debug.log</code>.</div>
         </details>
         <details>
           <summary>Does AutoBG ever kill my running tool?</summary>
@@ -420,7 +413,7 @@ cp index.ts lib.ts autobg.ts package.json ~/.config/opencode/plugins/model-badge
   <footer>
     <div class="wrap frow">
       <div>MIT License · zero dependencies · no telemetry · made for the OpenCode community</div>
-      <div><span class="chip">v0.4.4</span> <a href="https://github.com/engrtarun/opencode-model-badges">GitHub repo</a> · <a href="https://github.com/engrtarun/opencode-model-badges/discussions/14">Discussions</a></div>
+      <div><span class="chip">v0.5.0</span> <a href="https://github.com/engrtarun/opencode-model-badges">GitHub repo</a> · <a href="https://github.com/engrtarun/opencode-model-badges/discussions/14">Discussions</a></div>
     </div>
   </footer>
 </body>

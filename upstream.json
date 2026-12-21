@@ -10,7 +10,8 @@
         "doubling cooldown with cap",
         "cooldown persistence",
         "toast notifications",
-        "retry-attempt threshold"
+        "retry-attempt threshold",
+        "per-session cancellation epochs on prompt/interrupt/delete/unload (#44)"
       ],
       "lastSeen": "e1bbb31980",
       "lastSeenDate": "2026-12-16T17:12:17Z"
@@ -21,7 +22,7 @@
       "adopted": [
         "immediate vs transient error classification",
         "max-retries before transients fall back",
-        "logs via client.app.log"
+        "retryable switch after model change (#12/#13)"
       ],
       "lastSeen": "0da71dc526",
       "lastSeenDate": "2026-12-15T05:10:38Z"

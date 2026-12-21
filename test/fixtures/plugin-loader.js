@@ -12,7 +12,8 @@ export async function resolve(specifier, context, nextResolve) {
     const lockScript = `
       export const readFileSync = () => JSON.stringify({url: "http://opencode.test", password: "fixture-only"});
       export const writeFileSync = () => {};
-      export const appendFileSync = () => {};
+      export const appendFileSync = (file, line) => { (globalThis.__abgLog ||= []).push({ file, line }); };
+      export const mkdirSync = (dir) => { (globalThis.__abgMkdirs ||= []).push(dir); };
       // fire-lock stubs — globalThis.__abgLock steers the two behaviours:
       //   held=false          -> "wx" create succeeds (fresh lock acquired)
       //   held=true, fresh    -> EEXIST on create; statSync reports a lock
@@ -29,10 +30,17 @@ export async function resolve(specifier, context, nextResolve) {
       }
       export const writeSync = () => {}
       export const closeSync = () => {}
-      export const statSync = (file) => ({
-        mtimeMs: Date.now() - ((globalThis.__abgLock && globalThis.__abgLock.existingAgeMs) || 0),
-      })
-      export const unlinkSync = () => {}
+      export const statSync = (file) => {
+        const overrides = globalThis.__abgStat
+        if (overrides && Object.prototype.hasOwnProperty.call(overrides, file)) {
+          return { mtimeMs: overrides[file] }
+        }
+        return {
+          mtimeMs: Date.now() - ((globalThis.__abgLock && globalThis.__abgLock.existingAgeMs) || 0),
+        }
+      }
+      export const readdirSync = () => globalThis.__abgReaddir || []
+      export const unlinkSync = (file) => { (globalThis.__abgUnlinked ||= []).push(file); }
     `
     return stub(lockScript)
   }
