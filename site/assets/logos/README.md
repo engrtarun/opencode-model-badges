@@ -1,6 +1,6 @@
 # Provider and project logos
 
-These marks are shown only to identify the projects and model providers they belong to. They remain the property of their respective owners; no affiliation or endorsement is implied.
+These marks are shown only to identify the projects and model providers they belong to. They remain the property of their respective owners; no affiliation or endorsement is implied. The landing page displays the provider and project marks, and the docs page uses `opencode.svg` as its favicon and header mark.
 
 | File | Mark | Source |
 | --- | --- | --- |
