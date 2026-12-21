@@ -37,7 +37,7 @@ Do you run 5-7 chat sessions at once and lose track of which model is busy and w
 
 > **Only currently running sessions are counted — never history.** A model earns a badge only while it is actively working.
 
-**Community:** questions, ideas, show-and-tell → [Discussions](https://github.com/engrtarun/opencode-model-badges/discussions). The v0.4 roadmap vote lives in [discussion #16](https://github.com/engrtarun/opencode-model-badges/discussions/16).
+**Community:** questions, ideas, show-and-tell → [Discussions](https://github.com/engrtarun/opencode-model-badges/discussions). The **v0.7.0 roadmap vote** (12 candidate features) lives in [discussion #38](https://github.com/engrtarun/opencode-model-badges/discussions/38) — react with 👍 on the feature comments.
 
 ---
 
