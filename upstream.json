@@ -3,7 +3,7 @@
   "repositories": [
     {
       "repo": "azumag/opencode-rate-limit-fallback",
-      "sha": "e1bbb31980",
+      "sha": "f9eacca7c8",
       "adopted": [
         "fallback chain cycles",
         "cycle/stop modes",
@@ -13,8 +13,8 @@
         "retry-attempt threshold",
         "per-session cancellation epochs on prompt/interrupt/delete/unload (#44)"
       ],
-      "lastSeen": "e1bbb31980",
-      "lastSeenDate": "2026-12-16T17:12:17Z"
+      "lastSeen": "f9eacca7c8",
+      "lastSeenDate": "2026-12-21T22:05:25Z"
     },
     {
       "repo": "HyeokjaeLee/opencode-auto-fallback",
